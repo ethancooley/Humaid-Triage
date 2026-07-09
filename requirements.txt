@@ -1,0 +1,31 @@
+# Data handling
+pandas>=2.0
+pyarrow
+numpy
+tqdm
+
+# Data acquisition
+datasets>=2.18
+
+# Classical ML (Tier 2)
+scikit-learn>=1.4
+
+# Deep learning (Tier 3)
+torch>=2.2
+transformers>=4.38
+
+# Explainability
+captum
+shap
+
+# Calibration / evaluation
+netcal          # temperature scaling + Expected Calibration Error
+
+# App
+fastapi
+uvicorn[standard]
+
+# Notebooks (exploration only, per rubric — not graded)
+jupyter
+matplotlib
+seaborn
