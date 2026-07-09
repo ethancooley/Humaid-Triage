@@ -144,9 +144,15 @@ data loss.
 
 ## App (deployed demo)
 
-The `app/` folder is a standalone HF Spaces Docker app (dispatch-console
-styled UI, not a bare Streamlit demo) — see `app/README.md` for deployment
-instructions, including how to provide the trained model to the Space.
+**Live at: https://humaid-triage.onrender.com**
+
+Note: hosted on Render's free tier, which spins down after 15 minutes of
+inactivity — the first request after idle time may take 30-50 seconds to
+respond while it wakes back up.
+
+The `app/` folder is the standalone deployment (dispatch-console styled UI,
+not a bare Streamlit demo) — see `app/README.md` for deployment instructions
+if redeploying.
 
 ## Attribution
 
