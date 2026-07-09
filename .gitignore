@@ -8,10 +8,6 @@ data/outputs/*
 models/*
 !models/.gitkeep
 
-# App model files belong in the separate deployment repo (Render), not here
-app/model_files/*
-!app/model_files/README.txt
-
 # Python
 __pycache__/
 *.pyc
