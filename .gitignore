@@ -1,0 +1,30 @@
+# Data & model artifacts (too large for git, regenerate via scripts)
+data/raw/*
+data/processed/*
+data/outputs/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/outputs/.gitkeep
+models/*
+!models/.gitkeep
+
+# App model files belong in the separate deployment repo (Render), not here
+app/model_files/*
+!app/model_files/README.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Env / secrets
+.env
+*.key
+
+# OS
+.DS_Store

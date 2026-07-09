@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HumAID Triage Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12161c;
+    --panel: #1b212b;
+    --panel-alt: #212836;
+    --border: #2b3342;
+    --text: #e7e9ec;
+    --text-dim: #8993a4;
+    --amber: #e8a33d;
+    --red: #d6524a;
+    --teal: #4fa88f;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #161b22, #12161c);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .brand h1 {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .brand span.sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .live {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    letter-spacing: 0.08em;
+  }
+
+  .live .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px var(--teal);
+    animation: pulse 2s infinite ease-in-out;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 28px 60px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+  }
+
+  .panel-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin: 0 0 14px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 12px;
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  textarea:focus {
+    outline: 2px solid var(--amber);
+    outline-offset: 1px;
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .example-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+
+  .example-chip:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  button.analyze {
+    margin-top: 14px;
+    width: 100%;
+    background: var(--amber);
+    color: #1a1305;
+    border: none;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 12px;
+    padding: 12px;
+    cursor: pointer;
+  }
+
+  button.analyze:hover { filter: brightness(1.08); }
+  button.analyze:disabled { opacity: 0.5; cursor: default; }
+
+  .result-empty {
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: center;
+    padding: 40px 10px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+
+  .gauge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .gauge-value {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  .category-badge {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 6px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+
+  .verdict {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .verdict.route { background: rgba(79,168,143,0.12); color: var(--teal); border: 1px solid rgba(79,168,143,0.35); }
+  .verdict.review { background: rgba(214,82,74,0.1); color: var(--red); border: 1px solid rgba(214,82,74,0.35); }
+
+  .high-stakes-flag {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--red);
+    letter-spacing: 0.06em;
+  }
+
+  .threshold-panel {
+    margin-top: 20px;
+  }
+
+  .fader-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--amber);
+  }
+
+  .fader-value {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--amber);
+    width: 46px;
+    text-align: right;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .stat {
+    flex: 1;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+
+  .stat .stat-label { color: var(--text-dim); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .stat .stat-value { font-size: 18px; font-weight: 700; margin-top: 3px; }
+
+  footer {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 28px 40px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  footer a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>HumAID Triage Console</h1>
+    <span class="sub">confidence-calibrated disaster tweet classification</span>
+  </div>
+  <div class="live"><span class="dot"></span>MODEL ONLINE</div>
+</header>
+
+<main>
+  <div class="grid">
+
+    <div class="panel">
+      <p class="panel-label">Incoming Signal</p>
+      <textarea id="tweetInput" placeholder="Paste a disaster-related tweet here&hellip;"></textarea>
+      <div class="examples">
+        <span class="example-chip" data-text="Stop sending thoughts and prayers and do something about climate change before this becomes the new normal. #Harvey">negation example</span>
+        <span class="example-chip" data-text="Roads into Fort McMurray remain closed, 12 buildings destroyed in Anzac. #ymmfire">infrastructure</span>
+        <span class="example-chip" data-text="Please, we need water and medical supplies urgently, trapped near the bridge.">urgent request</span>
+        <span class="example-chip" data-text="Donate to support the victims of Hurricane Harvey at redcross.org">donation call</span>
+      </div>
+      <button class="analyze" id="analyzeBtn">Analyze Tweet</button>
+    </div>
+
+    <div class="panel">
+      <p class="panel-label">Classification Result</p>
+      <div id="resultArea">
+        <div class="result-empty">AWAITING INPUT — paste a tweet and analyze to see triage output</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel threshold-panel">
+    <p class="panel-label">
+      Auto-Route Confidence Threshold
+      <span id="thresholdCoverageLabel" style="color: var(--text-dim); font-weight: 400; text-transform: none; letter-spacing: 0;"></span>
+    </p>
+    <div class="fader-row">
+      <input type="range" id="thresholdSlider" min="0.30" max="0.95" step="0.05" value="0.70">
+      <span class="fader-value" id="thresholdValue">0.70</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-label">Coverage</div>
+        <div class="stat-value" id="coverageStat">81%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Accuracy on auto-routed subset</div>
+        <div class="stat-value" id="accuracyStat">85%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Sent to human review</div>
+        <div class="stat-value" id="reviewStat">19%</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Model: fine-tuned DistilBERT, temperature-scaled calibration (T=1.115) &middot; Trained on HumAID (Alam et al., ICWSM 2021) &middot;
+  Built for AIPI 540, Duke University &middot; This is a research prototype, not an operational emergency response tool.
+</footer>
+
+<script>
+  // Real accuracy/coverage curve from scripts/experiments.py output
+  const curve = [
+    {t: 0.30, coverage: 0.999, accuracy: 0.785},
+    {t: 0.35, coverage: 0.997, accuracy: 0.786},
+    {t: 0.40, coverage: 0.991, accuracy: 0.788},
+    {t: 0.45, coverage: 0.980, accuracy: 0.793},
+    {t: 0.50, coverage: 0.955, accuracy: 0.801},
+    {t: 0.55, coverage: 0.922, accuracy: 0.814},
+    {t: 0.60, coverage: 0.886, accuracy: 0.823},
+    {t: 0.65, coverage: 0.847, accuracy: 0.840},
+    {t: 0.70, coverage: 0.809, accuracy: 0.852},
+    {t: 0.75, coverage: 0.765, accuracy: 0.866},
+    {t: 0.80, coverage: 0.715, accuracy: 0.883},
+    {t: 0.85, coverage: 0.657, accuracy: 0.902},
+    {t: 0.90, coverage: 0.583, accuracy: 0.925},
+    {t: 0.95, coverage: 0.466, accuracy: 0.954},
+  ];
+
+  const categoryColors = {
+    injured_or_dead_people: 'var(--red)',
+    missing_or_found_people: 'var(--red)',
+    requests_or_urgent_needs: 'var(--red)',
+    infrastructure_and_utility_damage: 'var(--amber)',
+    caution_and_advice: 'var(--amber)',
+    displaced_people_and_evacuations: 'var(--amber)',
+    rescue_volunteering_or_donation_effort: 'var(--teal)',
+    sympathy_and_support: 'var(--teal)',
+    other_relevant_information: 'var(--text-dim)',
+    not_humanitarian: 'var(--text-dim)',
+  };
+
+  function nearestCurvePoint(threshold) {
+    return curve.reduce((a, b) => Math.abs(b.t - threshold) < Math.abs(a.t - threshold) ? b : a);
+  }
+
+  function updateThresholdStats() {
+    const t = parseFloat(document.getElementById('thresholdSlider').value);
+    document.getElementById('thresholdValue').textContent = t.toFixed(2);
+    const point = nearestCurvePoint(t);
+    document.getElementById('coverageStat').textContent = Math.round(point.coverage * 100) + '%';
+    document.getElementById('accuracyStat').textContent = Math.round(point.accuracy * 100) + '%';
+    document.getElementById('reviewStat').textContent = Math.round((1 - point.coverage) * 100) + '%';
+    renderResultIfPresent();
+  }
+
+  let lastResult = null;
+
+  function gaugeSvg(confidence, colorVar) {
+    const r = 34, circumference = Math.PI * r; // semicircle
+    const offset = circumference * (1 - confidence);
+    return `
+      <svg width="90" height="52" viewBox="0 0 90 52">
+        <path d="M 8 46 A 34 34 0 0 1 82 46" fill="none" stroke="var(--border)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M 8 46 A 34 34 0 0 1 82 46" fill="none" stroke="${colorVar}" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
+      </svg>`;
+  }
+
+  function renderResultIfPresent() {
+    if (!lastResult) return;
+    renderResult(lastResult);
+  }
+
+  function renderResult(result) {
+    lastResult = result;
+    const threshold = parseFloat(document.getElementById('thresholdSlider').value);
+    const color = categoryColors[result.category] || 'var(--text-dim)';
+    const autoRoute = result.confidence >= threshold;
+    const label = result.category.replaceAll('_', ' ');
+
+    let html = `
+      <div class="category-badge" style="background: color-mix(in srgb, ${color} 18%, transparent); color: ${color}; border: 1px solid color-mix(in srgb, ${color} 40%, transparent);">
+        ${label.toUpperCase()}
+      </div>
+      <div class="gauge-wrap">
+        ${gaugeSvg(result.confidence, color)}
+        <div>
+          <div class="gauge-value" style="color: ${color}">${(result.confidence * 100).toFixed(1)}%</div>
+          <div style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.05em;">CALIBRATED CONFIDENCE</div>
+        </div>
+      </div>
+      <div class="verdict ${autoRoute ? 'route' : 'review'}">
+        ${autoRoute ? '&#9654; AUTO-ROUTE — above threshold' : '&#9888; HUMAN REVIEW — below threshold'}
+      </div>
+    `;
+    if (result.high_stakes) {
+      html += `<div class="high-stakes-flag">&#9679; HIGH-STAKES CATEGORY — false negatives here carry outsized cost regardless of threshold</div>`;
+    }
+    document.getElementById('resultArea').innerHTML = html;
+  }
+
+  async function analyze() {
+    const text = document.getElementById('tweetInput').value.trim();
+    if (!text) return;
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.textContent = 'Analyzing…';
+    try {
+      const res = await fetch('/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text}),
+      });
+      const data = await res.json();
+      renderResult(data);
+    } catch (e) {
+      document.getElementById('resultArea').innerHTML =
+        `<div class="result-empty" style="color: var(--red); border-color: var(--red);">REQUEST FAILED — check that the model backend is running</div>`;
+    }
+    btn.disabled = false;
+    btn.textContent = 'Analyze Tweet';
+  }
+
+  document.getElementById('analyzeBtn').addEventListener('click', analyze);
+  document.getElementById('thresholdSlider').addEventListener('input', updateThresholdStats);
+  document.querySelectorAll('.example-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById('tweetInput').value = chip.dataset.text;
+      analyze();
+    });
+  });
+
+  updateThresholdStats();
+</script>
+
+</body>
+</html>
